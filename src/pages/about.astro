@@ -1,57 +1,111 @@
 ---
 import Base from '../layouts/Base.astro';
 import { SITE } from '../site';
+import { getProjects } from '../lib/projects';
 
-const projects = [
-  {
-    name: 'ArcReel',
-    href: 'https://github.com/ArcReel/ArcReel',
-    desc: 'AI Agent 驱动的开源可自部署视频工作台：把小说与剧本转为角色、场景、分镜、视频和剪映草稿。',
-  },
-  {
-    name: 'MoviePilot-MCP',
-    href: 'https://github.com/Pollo3470/MoviePilot-MCP',
-    desc: '基于 FastMCP 的 MCP 服务器，让 LLM 通过 MoviePilot 完成影视搜索、订阅与媒体库管理。',
-  },
-  {
-    name: '幻兽帕鲁配种查询器',
-    href: 'https://palworld-egg.pollochen.com',
-    desc: '查询配种结果、父母组合，并实时计算最短配种路线。',
-  },
+const arcreel = (await getProjects()).find((p) => p.id === 'arcreel')!;
+
+// 自我介绍只用作者本人提供的文字；为空时整块不渲染，不放占位文本。
+const intro: string[] = [];
+
+const contact = [
+  { k: 'GitHub', v: '@Pollo3470', href: SITE.github, external: true },
+  { k: 'X', v: '@Pollo3470', href: SITE.x, external: true },
+  { k: '评论', v: '文章页底部（Giscus）' },
+  { k: '订阅', v: 'RSS', href: '/rss.xml' },
 ];
+
+const site = [
+  { k: '构建', v: 'Astro 7，纯静态输出' },
+  { k: '托管', v: 'Cloudflare Workers Static Assets' },
+  { k: '评论', v: 'Giscus（GitHub Discussions）' },
+  { k: '搜索', v: 'Pagefind（构建期索引）' },
+  { k: '字体', v: '系统中文字体 + JetBrains Mono' },
+  { k: '索引', v: '/llms.txt；文章 URL 后加 .md 获取 Markdown 原文', href: '/llms.txt' },
+  { k: '源码', v: 'Pollo3470/blog', href: 'https://github.com/Pollo3470/blog', external: true },
+];
+
+const row = 'grid gap-x-10 gap-y-3 py-8 md:grid-cols-[9rem_minmax(0,1fr)]';
+const label = 'text-xs text-(--faint) md:pt-1';
+const link = 'underline decoration-(--line) underline-offset-4 transition-colors hover:text-(--accent) hover:decoration-(--accent)';
 ---
 
-<Base title="关于" description="关于 Pollo 与他的项目">
-  <div class="flex items-center gap-4">
-    <img src={SITE.avatar} alt="" width="64" height="64" class="size-16 rounded-full border border-(--line)" />
+<Base title="关于" description="Pollo 的公开项目、联系方式与本站技术说明。">
+  <header class="reveal mb-16 flex flex-col gap-6 sm:flex-row sm:items-center">
+    <img src={SITE.avatar} alt="Pollo 的头像" width="96" height="96" class="size-24 rounded-2xl border border-(--line) bg-(--soft) shadow-(--shadow)" />
     <div>
-      <h1 class="text-2xl font-bold tracking-tight">Pollo</h1>
-      <p class="font-mono text-sm text-(--muted)">AI Agent / 全栈开发</p>
+      <p class="font-mono text-xs text-(--accent)">~/pollo/about</p>
+      <h1 class="mt-1 text-[1.75rem] leading-tight font-bold tracking-tight sm:text-[2rem]">Pollo</h1>
     </div>
-  </div>
-  <div class="prose prose-neutral dark:prose-invert mt-10 max-w-2xl">
-    <p>你好，我是 Pollo。这里记录我在 AI Agent、开源项目、NAS 与网络折腾中的实践和思考。</p>
-    <h2>项目</h2>
-  </div>
-  <ul class="mt-4 max-w-2xl space-y-3">
+  </header>
+
+  <dl class="reveal divide-y divide-(--line) border-y border-(--line)" style="--i: 1">
     {
-      projects.map((p) => (
-        <li>
-          <a href={p.href} target="_blank" rel="noopener" class="group block rounded-lg border border-(--line) p-4 hover:border-(--accent)">
-            <span class="font-medium group-hover:text-(--accent)">{p.name} ↗</span>
-            <span class="mt-1 block text-sm text-(--muted)">{p.desc}</span>
-          </a>
-        </li>
-      ))
+      intro.length > 0 && (
+        <div class={row}>
+          <dt class={label}>简介</dt>
+          <dd class="max-w-2xl space-y-3 leading-relaxed">
+            {intro.map((p) => (
+              <p>{p}</p>
+            ))}
+          </dd>
+        </div>
+      )
     }
-  </ul>
-  <div class="prose prose-neutral dark:prose-invert mt-10 max-w-2xl">
-    <h2>联系</h2>
-    <p>GitHub：<a href={SITE.github}>@Pollo3470</a>，也欢迎在文章下方留言。</p>
-    <h2>本站</h2>
-    <p>
-      基于 Astro 构建，部署在 Cloudflare，评论由 Giscus（GitHub Discussions）提供。所有文章都提供
-      Markdown 原文（在文章 URL 后加 <code>.md</code>），站点索引见 <a href="/llms.txt">/llms.txt</a>。
-    </p>
-  </div>
+
+    <div class={row}>
+      <dt class={label}>项目</dt>
+      <dd class="max-w-2xl leading-relaxed">
+        <p>
+          发起并主要维护开源项目
+          <a href={arcreel.data.links[0]!.href} target="_blank" rel="noopener" class:list={['font-semibold', link]}>{arcreel.data.name}</a>（{arcreel.data.summary}）。
+        </p>
+        <a href="/projects" class="group mt-3 inline-block text-sm text-(--muted) transition-colors hover:text-(--fg)">全部项目与上游贡献 <span class="arrow">→</span></a>
+      </dd>
+    </div>
+
+    <div class={row}>
+      <dt class={label}>联系</dt>
+      <dd>
+        <ul class="space-y-2 text-sm">
+          {
+            contact.map((c) => (
+              <li class="flex gap-4">
+                <span class="w-14 shrink-0 text-xs leading-6 text-(--faint)">{c.k}</span>
+                {c.href ? (
+                  <a href={c.href} class={link} {...(c.external && { target: '_blank', rel: 'me noopener' })}>
+                    {c.v}
+                  </a>
+                ) : (
+                  <span class="text-(--muted)">{c.v}</span>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+      </dd>
+    </div>
+
+    <div class={row}>
+      <dt class={label}>本站</dt>
+      <dd>
+        <ul class="space-y-2 text-sm">
+          {
+            site.map((c) => (
+              <li class="flex gap-4">
+                <span class="w-14 shrink-0 text-xs leading-6 text-(--faint)">{c.k}</span>
+                {c.href ? (
+                  <a href={c.href} class:list={['text-(--muted)', link]} {...(c.external && { target: '_blank', rel: 'noopener' })}>
+                    {c.v}
+                  </a>
+                ) : (
+                  <span class="text-(--muted)">{c.v}</span>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+      </dd>
+    </div>
+  </dl>
 </Base>
