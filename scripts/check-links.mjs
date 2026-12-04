@@ -30,7 +30,11 @@ const resolve = (pathname) => {
 const errors = [];
 for (const file of htmlFiles) {
   const html = readFileSync(file, 'utf8');
-  const page = '/' + relative(dist, file).replace(/\.html$/, '').replace(/(^|\/)index$/, '');
+  const page =
+    '/' +
+    relative(dist, file)
+      .replace(/\.html$/, '')
+      .replace(/(^|\/)index$/, '');
   for (const [, raw] of html.matchAll(/\s(?:href|src)="([^"]+)"/g)) {
     const href = raw.replaceAll('&amp;', '&');
     if (/^(https?:|mailto:|data:|javascript:|\/\/)/.test(href)) continue;

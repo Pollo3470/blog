@@ -9,9 +9,7 @@ export async function getPosts(): Promise<Post[]> {
 }
 
 export function getSeriesPosts(posts: Post[], series: string): Post[] {
-  return posts
-    .filter((p) => p.data.series === series)
-    .sort((a, b) => (a.data.seriesOrder ?? 0) - (b.data.seriesOrder ?? 0));
+  return posts.filter((p) => p.data.series === series).sort((a, b) => (a.data.seriesOrder ?? 0) - (b.data.seriesOrder ?? 0));
 }
 
 export function seriesTitle(id: string): string {
@@ -50,9 +48,7 @@ export function shortTitle(post: Post): string {
   return post.data.title.replace(/^.+?（[一二三四五六七八九十百\d]+）[：:]\s*/, '') || post.data.title;
 }
 
-export type ListEntry =
-  | { kind: 'post'; post: Post; date: Date }
-  | { kind: 'series'; id: string; posts: Post[]; date: Date };
+export type ListEntry = { kind: 'post'; post: Post; date: Date } | { kind: 'series'; id: string; posts: Post[]; date: Date };
 
 export function timeline(posts: Post[]): ListEntry[] {
   const entries: ListEntry[] = [];

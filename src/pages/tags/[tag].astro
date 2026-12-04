@@ -15,7 +15,11 @@ const { tag, posts } = Astro.props;
 
 <Base title={`#${tag}`} description={`标签「${tag}」下的文章`}>
   <header class="reveal mb-12">
-    <p class="font-mono text-xs"><a href="/tags" class="text-(--accent) hover:underline">~/pollo/tags</a></p>
+    <p class="font-mono text-xs">
+      <a href="/tags" class="text-(--accent) hover:underline">
+        ~/pollo/tags
+      </a>
+    </p>
     <h1 class="mt-2 text-[1.75rem] leading-tight font-bold tracking-tight sm:text-[2rem]">
       #{tag}
       <span class="ml-1 font-mono text-base font-normal text-(--faint) tabular">{posts.length}</span>

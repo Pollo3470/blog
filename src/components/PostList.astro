@@ -17,65 +17,54 @@ for (const e of entries) {
 ---
 
 <div class="space-y-8">
-  {
-    [...groups].map(([year, items]) => (
-      <section class="grid gap-x-8 md:grid-cols-[5.5rem_minmax(0,1fr)]">
-        {year ? (
-          <h3 class="mb-2 font-mono text-sm text-(--faint) tabular md:sticky md:top-24 md:self-start md:pt-4">{year}</h3>
-        ) : (
-          <span class="hidden md:block" />
+  {[...groups].map(([year, items]) => (
+    <section class="grid gap-x-8 md:grid-cols-[5.5rem_minmax(0,1fr)]">
+      {year ? (
+        <h3 class="mb-2 font-mono text-sm text-(--faint) tabular md:sticky md:top-24 md:self-start md:pt-4">{year}</h3>
+      ) : (
+        <span class="hidden md:block" />
+      )}
+      <ul class="-mx-3">
+        {items.map((e) =>
+          e.kind === 'post' ? (
+            <li>
+              <a href={`/posts/${e.post.id}`} class="group block rounded-xl px-3 py-4 transition-colors hover:bg-(--soft)">
+                <span class="flex items-baseline justify-between gap-4">
+                  <span
+                    class="font-medium leading-snug transition-colors group-hover:text-(--accent)"
+                    style={`view-transition-name: post-${e.post.id}; view-transition-class: post-title`}
+                  >
+                    {e.post.data.title}
+                  </span>
+                  <time datetime={e.date.toISOString()} class="shrink-0 font-mono text-xs text-(--faint) tabular">
+                    {formatDate(e.date).slice(5)}
+                  </time>
+                </span>
+                {summaries && <span class="mt-1.5 line-clamp-2 block text-sm leading-relaxed text-(--muted)">{e.post.data.summary}</span>}
+              </a>
+            </li>
+          ) : (
+            <li>
+              <a href={`/series/${e.id}`} class="group block rounded-xl px-3 py-4 transition-colors hover:bg-(--soft)">
+                <span class="flex items-baseline justify-between gap-4">
+                  <span class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+                    <span class="shrink-0 rounded border border-(--line) px-1.5 text-[11px] leading-5 whitespace-nowrap text-(--accent)">
+                      系列 · {e.posts.length} 篇
+                    </span>
+                    <span class="font-medium leading-snug transition-colors group-hover:text-(--accent)">{SERIES[e.id]?.title}</span>
+                  </span>
+                  <time datetime={e.date.toISOString()} class="shrink-0 font-mono text-xs text-(--faint) tabular">
+                    {formatDate(e.date).slice(5)}
+                  </time>
+                </span>
+                {summaries && (
+                  <span class="mt-1.5 line-clamp-2 block text-sm leading-relaxed text-(--muted)">{SERIES[e.id]?.description}</span>
+                )}
+              </a>
+            </li>
+          ),
         )}
-        <ul class="-mx-3">
-          {items.map((e) =>
-            e.kind === 'post' ? (
-              <li>
-                <a
-                  href={`/posts/${e.post.id}`}
-                  class="group block rounded-xl px-3 py-4 transition-colors hover:bg-(--soft)"
-                >
-                  <span class="flex items-baseline justify-between gap-4">
-                    <span
-                      class="font-medium leading-snug transition-colors group-hover:text-(--accent)"
-                      style={`view-transition-name: post-${e.post.id}; view-transition-class: post-title`}
-                    >
-                      {e.post.data.title}
-                    </span>
-                    <time datetime={e.date.toISOString()} class="shrink-0 font-mono text-xs text-(--faint) tabular">
-                      {formatDate(e.date).slice(5)}
-                    </time>
-                  </span>
-                  {summaries && (
-                    <span class="mt-1.5 line-clamp-2 block text-sm leading-relaxed text-(--muted)">{e.post.data.summary}</span>
-                  )}
-                </a>
-              </li>
-            ) : (
-              <li>
-                <a href={`/series/${e.id}`} class="group block rounded-xl px-3 py-4 transition-colors hover:bg-(--soft)">
-                  <span class="flex items-baseline justify-between gap-4">
-                    <span class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-                      <span class="shrink-0 rounded border border-(--line) px-1.5 text-[11px] leading-5 whitespace-nowrap text-(--accent)">
-                        系列 · {e.posts.length} 篇
-                      </span>
-                      <span class="font-medium leading-snug transition-colors group-hover:text-(--accent)">
-                        {SERIES[e.id]?.title}
-                      </span>
-                    </span>
-                    <time datetime={e.date.toISOString()} class="shrink-0 font-mono text-xs text-(--faint) tabular">
-                      {formatDate(e.date).slice(5)}
-                    </time>
-                  </span>
-                  {summaries && (
-                    <span class="mt-1.5 line-clamp-2 block text-sm leading-relaxed text-(--muted)">
-                      {SERIES[e.id]?.description}
-                    </span>
-                  )}
-                </a>
-              </li>
-            ),
-          )}
-        </ul>
-      </section>
-    ))
-  }
+      </ul>
+    </section>
+  ))}
 </div>

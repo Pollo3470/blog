@@ -8,7 +8,9 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && pagefind --site dist",
-    "check": "astro check && npm run build && node scripts/check-links.mjs",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write . && eslint --fix .",
+    "check": "npm run lint && astro check && npm run build && node scripts/check-links.mjs",
     "preview": "npm run check && cf previews deploy ./dist",
     "deploy": "npm run check && cf deploy ./dist",
     "astro": "astro"
@@ -26,9 +28,19 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@eslint/css": "^2.0.1",
+    "@eslint/js": "^10.0.1",
     "cf": "^1.0.0-rc.7",
+    "eslint": "^10.16.0",
+    "eslint-plugin-astro": "^3.2.3",
+    "eslint-plugin-jsx-a11y-x": "^0.2.1",
+    "globals": "^17.15.0",
     "pagefind": "^1.6.0",
-    "typescript": "^6.0.3"
+    "prettier": "^3.10.2",
+    "prettier-plugin-astro": "^1.1.2",
+    "tailwind-csstree": "^0.4.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0"
   },
   "allowScripts": {
     "esbuild@0.28.2": true,

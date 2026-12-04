@@ -12,18 +12,23 @@ const meta = SERIES[id]!;
 ---
 
 <article class="card group flex h-full flex-col p-5 sm:p-6">
-  <p class="text-xs text-(--accent)">系列 · <span class="font-mono tabular">{posts.length}</span> 篇</p>
+  <p class="text-xs text-(--accent)">
+    系列 · <span class="font-mono tabular">{posts.length}</span> 篇
+  </p>
   <h3 class="mt-2 text-lg leading-snug font-semibold">
-    <a href={`/series/${id}`} class="card-link">{meta.title}</a>
+    <a href={`/series/${id}`} class="card-link">
+      {meta.title}
+    </a>
   </h3>
   <p class="mt-2 text-sm leading-relaxed text-(--muted)">{meta.description}</p>
   <ol class="mt-5 flex gap-1" aria-label="章节">
-    {
-      posts.map((p) => (
-        <li class="flex-1" title={shortTitle(p)}>
-          <span class="block h-1 rounded-full bg-(--line) transition-colors duration-500 group-hover:bg-(--accent)" style={`transition-delay: ${(p.data.seriesOrder ?? 0) * 40}ms`} />
-        </li>
-      ))
-    }
+    {posts.map((p) => (
+      <li class="flex-1" title={shortTitle(p)}>
+        <span
+          class="block h-1 rounded-full bg-(--line) transition-colors duration-500 group-hover:bg-(--accent)"
+          style={`transition-delay: ${(p.data.seriesOrder ?? 0) * 40}ms`}
+        />
+      </li>
+    ))}
   </ol>
 </article>

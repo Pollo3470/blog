@@ -38,68 +38,70 @@ const links = [
         <h1 class="text-[1.75rem] leading-tight font-bold tracking-tight sm:text-[2rem]">Pollo</h1>
         <nav class="mt-1 flex flex-wrap gap-x-4 font-mono text-xs text-(--muted)" aria-label="个人链接">
           {links.map((l) => (
-            <a href={l.href} class="link-draw transition-colors hover:text-(--fg)" {...(l.me && { rel: 'me noopener', target: '_blank' })}>{l.label}</a>
+            <a href={l.href} class="link-draw transition-colors hover:text-(--fg)" {...(l.me && { rel: 'me noopener', target: '_blank' })}>
+              {l.label}
+            </a>
           ))}
         </nav>
       </div>
     </div>
     <div class="mt-10">
-      {
-        projects.map(async (project) => {
-          const p = project.data;
-          const info = p.repo ? await repoInfo(p.repo) : undefined;
-          return (
-            <article class="card group relative overflow-hidden p-5 sm:p-7">
-              <div aria-hidden="true" class="pointer-events-none absolute -top-24 -right-16 size-64 rounded-full bg-(--accent) opacity-[0.06] blur-3xl" />
-              <div class="relative flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-                <div class="max-w-xl">
-                  <p class="font-mono text-[11px] text-(--faint)">{new URL(p.links[0]!.href).hostname}</p>
-                  <h2 class="mt-3 text-xl font-semibold">
-                    <a href={p.links[0]!.href} target="_blank" rel="noopener" class="card-link">
-                      {p.name}<span class="arrow ml-1 text-(--faint) group-hover:text-(--accent)">↗</span>
-                    </a>
-                  </h2>
-                  <p class="mt-1.5 text-(--muted)">{p.summary}</p>
-                  {p.detail && <p class="mt-1 text-sm text-(--muted)">{p.detail}</p>}
-                </div>
-                {info && (
-                  <dl class="flex shrink-0 gap-8 font-mono">
-                    {[
-                      [formatCount(info.stars), 'stars'],
-                      [formatCount(info.forks), 'forks'],
-                      ...(info.release ? [[info.release, 'latest']] : []),
-                    ].map(([v, k]) => (
-                      <div>
-                        <dt class="sr-only">{k}</dt>
-                        <dd class="text-xl font-semibold tabular">{v}</dd>
-                        <dd class="text-[11px] text-(--faint)">{k}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                )}
+      {projects.map(async (project) => {
+        const p = project.data;
+        const info = p.repo ? await repoInfo(p.repo) : undefined;
+        return (
+          <article class="card group relative overflow-hidden p-5 sm:p-7">
+            <div
+              aria-hidden="true"
+              class="pointer-events-none absolute -top-24 -right-16 size-64 rounded-full bg-(--accent) opacity-[0.06] blur-3xl"
+            />
+            <div class="relative flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+              <div class="max-w-xl">
+                <p class="font-mono text-[11px] text-(--faint)">{new URL(p.links[0]!.href).hostname}</p>
+                <h2 class="mt-3 text-xl font-semibold">
+                  <a href={p.links[0]!.href} target="_blank" rel="noopener" class="card-link">
+                    {p.name}
+                    <span class="arrow ml-1 text-(--faint) group-hover:text-(--accent)">↗</span>
+                  </a>
+                </h2>
+                <p class="mt-1.5 text-(--muted)">{p.summary}</p>
+                {p.detail && <p class="mt-1 text-sm text-(--muted)">{p.detail}</p>}
               </div>
-            </article>
-          );
-        })
-      }
+              {info && (
+                <dl class="flex shrink-0 gap-8 font-mono">
+                  {[
+                    [formatCount(info.stars), 'stars'],
+                    [formatCount(info.forks), 'forks'],
+                    ...(info.release ? [[info.release, 'latest']] : []),
+                  ].map(([v, k]) => (
+                    <div>
+                      <dt class="sr-only">{k}</dt>
+                      <dd class="text-xl font-semibold tabular">{v}</dd>
+                      <dd class="text-[11px] text-(--faint)">{k}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </div>
+          </article>
+        );
+      })}
     </div>
   </section>
 
-  {
-    (featuredPosts.length > 0 || featuredSeries.length > 0) && (
-      <section class="reveal mb-20" style="--i: 1">
-        <SectionHead index="01" title="置顶" />
-        <div class="grid gap-4 sm:grid-cols-2">
-          {featuredSeries.map((id) => (
-            <SeriesCard id={id} posts={getSeriesPosts(posts, id)} />
-          ))}
-          {featuredPosts.map((p) => (
-            <PostCard post={p} />
-          ))}
-        </div>
-      </section>
-    )
-  }
+  {(featuredPosts.length > 0 || featuredSeries.length > 0) && (
+    <section class="reveal mb-20" style="--i: 1">
+      <SectionHead index="01" title="置顶" />
+      <div class="grid gap-4 sm:grid-cols-2">
+        {featuredSeries.map((id) => (
+          <SeriesCard id={id} posts={getSeriesPosts(posts, id)} />
+        ))}
+        {featuredPosts.map((p) => (
+          <PostCard post={p} />
+        ))}
+      </div>
+    </section>
+  )}
 
   <section class="reveal" style="--i: 2">
     <SectionHead index="02" title="文章" href="/tags" linkText="按标签" />

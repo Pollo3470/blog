@@ -6,32 +6,33 @@ interface Props {
 const headings = Astro.props.headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 ---
 
-{
-  headings.length > 2 && (
-    <nav aria-label="目录" class="text-[13px] leading-snug">
-      <p class="mb-3 text-xs text-(--faint)">目录</p>
-      <ul class="space-y-0.5 border-l border-(--line)">
-        {headings.map((h) => (
-          <li>
-            <a
-              href={`#${h.slug}`}
-              data-toc={h.slug}
-              class:list={[
-                '-ml-px block border-l-2 border-transparent py-1 text-(--muted) transition-colors duration-200 hover:text-(--fg)',
-                h.depth === 2 ? 'pl-3' : 'pl-6 text-[12.5px]',
-              ]}
-            >
-              {h.text}
-            </a>
-          </li>
-        ))}
-      </ul>
-      <a href="#main" class="group mt-5 inline-flex items-center gap-1.5 font-mono text-[11px] text-(--faint) transition-colors hover:text-(--fg)">
-        <span class="arrow group-hover:-translate-y-0.5">↑</span> 回到顶部
-      </a>
-    </nav>
-  )
-}
+{headings.length > 2 && (
+  <nav aria-label="目录" class="text-[13px] leading-snug">
+    <p class="mb-3 text-xs text-(--faint)">目录</p>
+    <ul class="space-y-0.5 border-l border-(--line)">
+      {headings.map((h) => (
+        <li>
+          <a
+            href={`#${h.slug}`}
+            data-toc={h.slug}
+            class:list={[
+              '-ml-px block border-l-2 border-transparent py-1 text-(--muted) transition-colors duration-200 hover:text-(--fg)',
+              h.depth === 2 ? 'pl-3' : 'pl-6 text-[12.5px]',
+            ]}
+          >
+            {h.text}
+          </a>
+        </li>
+      ))}
+    </ul>
+    <a
+      href="#main"
+      class="group mt-5 inline-flex items-center gap-1.5 font-mono text-[11px] text-(--faint) transition-colors hover:text-(--fg)"
+    >
+      <span class="arrow group-hover:-translate-y-0.5">↑</span> 回到顶部
+    </a>
+  </nav>
+)}
 
 <script>
   const links = new Map<string, HTMLElement>();

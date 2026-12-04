@@ -12,11 +12,9 @@ const { index, title, href, linkText } = Astro.props;
   {index && <span class="font-mono text-(--accent) tabular">{index}</span>}
   <h2 class="tracking-wide text-(--muted)">{title}</h2>
   <span class="h-px flex-1 bg-(--line)" aria-hidden="true"></span>
-  {
-    href && (
-      <a href={href} class="group text-(--muted) transition-colors hover:text-(--fg)">
-        {linkText} <span class="arrow">→</span>
-      </a>
-    )
-  }
+  {href && (
+    <a href={href} class="group text-(--muted) transition-colors hover:text-(--fg)">
+      {linkText} <span class="arrow">→</span>
+    </a>
+  )}
 </div>
