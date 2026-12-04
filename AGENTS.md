@@ -9,10 +9,12 @@ Pollo 的个人技术博客 `https://blog.pollochen.com`。Astro 7 纯静态站�
 | `astro dev --background` | 后台启动开发服务器；用 `astro dev status/logs/stop` 管理 |
 | `npm run build` | 构建到 `dist/` 并生成 Pagefind 搜索索引 |
 | `npm run check` | 类型检查 + 构建 + 站内链接与锚点检查（提交前必须通过） |
-| `npm run preview` | 用 `wrangler dev` 按线上路由规则预览 `dist/` |
-| `npm run deploy` | `check` 通过后 `wrangler deploy` |
+| `npm run preview` | `check` 通过后用 `cf previews deploy ./dist` 发布预览 |
+| `npm run deploy` | `check` 通过后用 `cf deploy ./dist` 发布生产 |
 
-`npm run dev` 下没有 `/pagefind/`，搜索框不可用属正常；要测搜索请先 build 再 preview。
+`npm run dev` 下没有 `/pagefind/`，搜索框不可用属正常；要测搜索请先 build，再发预览。
+
+Cloudflare 一律用 `cf` CLI（`cloudflare.config.ts`），不要引入 Wrangler 配置。纯静态站用 `cf deploy ./dist` 部署为 assets-only Worker，不需要 Astro 的 Cloudflare 适配器。生产地址 `https://blog.pollochen.com`，workers.dev 地址 `https://blog.chenrunnan00.workers.dev`。
 
 ## 结构
 
@@ -22,7 +24,8 @@ Pollo 的个人技术博客 `https://blog.pollochen.com`。Astro 7 纯静态站�
 - `src/pages/`：页面与端点。`/posts/<slug>.md` 输出原文，`/llms.txt` 输出文章索引，`/rss.xml` 为订阅源。
 - `src/scripts/mermaid.ts`：页面含 ` ```mermaid ` 代码块时才在浏览器里加载 mermaid 渲染；构建期不跑浏览器。
 - `scripts/check-links.mjs`：检查 `dist/` 中所有站内链接与锚点。
-- `wrangler.jsonc`：只托管 `dist/`，`html_handling: drop-trailing-slash`，`404.html` 兜底。
+- `cloudflare.config.ts`：Worker 名称与静态资源路由（`htmlHandling: drop-trailing-slash`，`404.html` 兜底）。
+- `public/_headers`：`/_astro/*` 长缓存，`*.md` 的 Content-Type。
 
 ## 约定
 
