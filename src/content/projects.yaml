@@ -1,0 +1,73 @@
+# 项目页数据。group 决定分区（主项目 → 上游贡献 → 其他作品），同组内按 order 升序。
+- id: arcreel
+  name: ArcReel
+  group: featured
+  summary: AI Agent 驱动的开源可自部署视频工作台
+  detail: 支持跨镜头一致性、多供应商接入与费用追踪。
+  role: 发起人、主要维护者
+  since: 2026
+  stack: [Python, TypeScript, Claude Agent SDK, FFmpeg, Docker]
+  repo: ArcReel/ArcReel
+  pipeline: [小说 / 剧本, 角色 · 场景 · 道具, 分镜, 视频, 剪映草稿]
+  links:
+    - { label: 官网, href: 'https://arc-reel.com' }
+    - { label: 文档, href: 'https://docs.arc-reel.com' }
+    - { label: GitHub, href: 'https://github.com/ArcReel/ArcReel' }
+
+- id: palworld-egg-calculator
+  name: 幻兽帕鲁配种查询器
+  group: work
+  order: 2
+  summary: 计算从起始帕鲁到目标帕鲁的最短配种路线。
+  since: 2025
+  stack: [Next.js, TypeScript]
+  repo: Pollo3470/palworld-egg-calculator-cc
+  links:
+    - { label: 在线使用, href: 'https://palworld-egg.pollochen.com' }
+    - { label: GitHub, href: 'https://github.com/Pollo3470/palworld-egg-calculator-cc' }
+
+- id: moviepilot-mcp
+  name: MoviePilot-MCP
+  group: work
+  order: 1
+  summary: 连接 LLM 与 MoviePilot 的 MCP 服务器，支持通过自然语言检索、订阅和管理 NAS 媒体库。
+  detail: 基于 FastMCP 实现，封装媒体搜索、订阅管理、下载控制与媒体库状态查询，支持 Docker 部署。
+  status: archived
+  since: 2025
+  stack: [Python, FastMCP, Docker]
+  repo: Pollo3470/MoviePilot-MCP
+  links:
+    - { label: GitHub, href: 'https://github.com/Pollo3470/MoviePilot-MCP' }
+  posts: [mp-mcp-dev]
+
+- id: moviepilot
+  name: MoviePilot
+  group: contribution
+  order: 1
+  summary: NAS 媒体库自动化管理工具；贡献集中在代理支持、自定义识别词与匹配规则修复。
+  since: 2025
+  stack: [Python]
+  repo: jxxghp/MoviePilot
+  links:
+    - { label: GitHub, href: 'https://github.com/jxxghp/MoviePilot' }
+  prs:
+    - { title: 修复订阅自定义识别词在整理时失效, date: 2026-06-29, href: 'https://github.com/jxxghp/MoviePilot/pull/6018' }
+    - { title: 修复订阅自定义识别词在整理时不生效的问题, date: 2026-01-19, href: 'https://github.com/jxxghp/MoviePilot/pull/5379' }
+    - { title: 解决 Google 代理不生效问题, date: 2025-11-21, href: 'https://github.com/jxxghp/MoviePilot/pull/5163' }
+    - { title: Google 和 OpenAI 使用代理访问, date: 2025-11-20, href: 'https://github.com/jxxghp/MoviePilot/pull/5152' }
+    - { title: 修复调用 FlareSolverr 时未将代理认证信息传入的问题, date: 2025-08-12, href: 'https://github.com/jxxghp/MoviePilot/pull/4747' }
+    - { title: 修复使用 SOCKS 代理时请求失败的问题, date: 2025-08-02, href: 'https://github.com/jxxghp/MoviePilot/pull/4688' }
+    - { title: 优化 Blu-ray 匹配规则, date: 2025-05-17, href: 'https://github.com/jxxghp/MoviePilot/pull/4296' }
+
+- id: lobehub
+  name: LobeHub
+  group: contribution
+  order: 2
+  summary: 开源 AI 对话应用框架；自部署 OIDC 认证相关修复。
+  since: 2025
+  stack: [TypeScript]
+  repo: lobehub/lobehub
+  links:
+    - { label: GitHub, href: 'https://github.com/lobehub/lobehub' }
+  prs:
+    - { title: 自部署使用带端口的域名时，OIDC 重定向地址丢失端口, date: 2025-04-26, href: 'https://github.com/lobehub/lobehub/pull/7545' }

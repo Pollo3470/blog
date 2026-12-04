@@ -10,7 +10,7 @@ export const SITE = {
 
 export const NAV = [
   { href: '/', label: '文章' },
-  { href: '/tags', label: '标签' },
+  { href: '/projects', label: '项目' },
   { href: '/about', label: '关于' },
 ] as const;
 

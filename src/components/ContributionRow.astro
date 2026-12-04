@@ -1,0 +1,42 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { repoStars, formatCount } from '../lib/github';
+import { formatDate } from '../lib/posts';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+const p = Astro.props.project.data;
+const stars = p.repo ? await repoStars(p.repo) : undefined;
+---
+
+<li class="grid gap-x-10 gap-y-3 py-7 md:grid-cols-[13rem_minmax(0,1fr)]">
+  <div>
+    <a href={p.links[0]!.href} target="_blank" rel="noopener" class="group font-semibold transition-colors hover:text-(--accent)">
+      {p.name}<span class="arrow ml-1 text-(--faint) group-hover:text-(--accent)">↗</span>
+    </a>
+    <p class="mt-2 flex gap-3 font-mono text-[11px] text-(--faint)">
+      {p.repo && <span>{p.repo}</span>}
+      {stars !== undefined && <span class="tabular">★ {formatCount(stars)}</span>}
+    </p>
+  </div>
+  <div class="min-w-0">
+    <p class="text-sm text-(--muted)">{p.summary}</p>
+    {p.detail && <p class="mt-1 text-sm text-(--muted)">{p.detail}</p>}
+    <ul class="mt-3 space-y-1.5 text-sm">
+      {
+        p.prs.map((pr) => (
+          <li>
+            <a href={pr.href} target="_blank" rel="noopener" class="group flex items-baseline gap-3">
+              <span class="shrink-0 font-mono text-[11px] text-(--faint) tabular">{formatDate(pr.date)}</span>
+              <span class="min-w-0 transition-colors group-hover:text-(--accent)">
+                {pr.title}
+                <span class="ml-1 font-mono text-[11px] text-(--faint)">#{pr.href.split('/').pop()}</span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</li>

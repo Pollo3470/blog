@@ -1,9 +1,11 @@
 import type { APIRoute } from 'astro';
 import { getPosts } from '../lib/posts';
+import { getProjects } from '../lib/projects';
 import { SITE } from '../site';
 
 export const GET: APIRoute = async () => {
   const posts = await getPosts();
+  const projects = await getProjects();
   const body = [
     `# ${SITE.title}`,
     '',
@@ -15,8 +17,13 @@ export const GET: APIRoute = async () => {
     '',
     ...posts.map((p) => `- [${p.data.title}](${SITE.url}/posts/${p.id}.md): ${p.data.summary}`),
     '',
+    '## 项目',
+    '',
+    ...projects.map((p) => `- [${p.data.name}](${p.data.links[0]!.href}): ${[p.data.summary, p.data.detail].filter(Boolean).join(' ')}`),
+    '',
     '## 其他',
     '',
+    `- [项目](${SITE.url}/projects)`,
     `- [关于](${SITE.url}/about)`,
     `- [RSS](${SITE.url}/rss.xml)`,
     '',
