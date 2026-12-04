@@ -25,3 +25,4 @@ pnpm-debug.log*
 
 # cf
 .cloudflare/
+.wrangler/
