@@ -1,0 +1,57 @@
+---
+import { GISCUS } from '../site';
+---
+
+{
+  GISCUS.repoId && (
+    <section class="mt-16 border-t border-(--line) pt-8" aria-label="评论">
+      <div
+        id="giscus-container"
+        data-repo={GISCUS.repo}
+        data-repo-id={GISCUS.repoId}
+        data-category={GISCUS.category}
+        data-category-id={GISCUS.categoryId}
+      />
+    </section>
+  )
+}
+
+<script>
+  const el = document.getElementById('giscus-container');
+  const giscusTheme = () => (document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+  if (el) {
+    const load = () => {
+      const s = document.createElement('script');
+      const attrs: Record<string, string> = {
+        src: 'https://giscus.app/client.js',
+        'data-repo': el.dataset.repo!,
+        'data-repo-id': el.dataset.repoId!,
+        'data-category': el.dataset.category!,
+        'data-category-id': el.dataset.categoryId!,
+        'data-mapping': 'pathname',
+        'data-strict': '1',
+        'data-reactions-enabled': '1',
+        'data-emit-metadata': '0',
+        'data-input-position': 'top',
+        'data-theme': giscusTheme(),
+        'data-lang': 'zh-CN',
+        'data-loading': 'lazy',
+        crossorigin: 'anonymous',
+      };
+      for (const [k, v] of Object.entries(attrs)) s.setAttribute(k, v);
+      s.async = true;
+      el.appendChild(s);
+    };
+    new IntersectionObserver((entries, obs) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        obs.disconnect();
+        load();
+      }
+    }, { rootMargin: '400px' }).observe(el);
+    window.addEventListener('themechange', () => {
+      document
+        .querySelector<HTMLIFrameElement>('iframe.giscus-frame')
+        ?.contentWindow?.postMessage({ giscus: { setConfig: { theme: giscusTheme() } } }, 'https://giscus.app');
+    });
+  }
+</script>

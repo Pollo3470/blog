@@ -1,0 +1,182 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
+    'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, 'Noto Sans Mono CJK SC', monospace;
+  --color-accent: oklch(0.55 0.15 160);
+  --color-accent-dark: oklch(0.78 0.14 160);
+}
+
+:root {
+  color-scheme: light;
+  --bg: #fbfbfa;
+  --fg: #1c1c1e;
+  --muted: #6b6b70;
+  --line: #e6e6e3;
+  --soft: #f2f2ef;
+  --accent: var(--color-accent);
+}
+.dark {
+  color-scheme: dark;
+  --bg: #111113;
+  --fg: #e8e8ea;
+  --muted: #9a9aa2;
+  --line: #2a2a2e;
+  --soft: #1a1a1d;
+  --accent: var(--color-accent-dark);
+}
+
+html {
+  background: var(--bg);
+  color: var(--fg);
+  -webkit-text-size-adjust: 100%;
+  scrollbar-gutter: stable;
+}
+body {
+  font-family: var(--font-sans);
+  line-height: 1.75;
+}
+::selection {
+  background: color-mix(in oklch, var(--accent) 25%, transparent);
+}
+a {
+  text-underline-offset: 3px;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* 正文排版：在 typography 基础上统一到站点配色 */
+.prose {
+  --tw-prose-body: var(--fg);
+  --tw-prose-headings: var(--fg);
+  --tw-prose-lead: var(--muted);
+  --tw-prose-links: var(--fg);
+  --tw-prose-bold: var(--fg);
+  --tw-prose-counters: var(--muted);
+  --tw-prose-bullets: var(--muted);
+  --tw-prose-hr: var(--line);
+  --tw-prose-quotes: var(--fg);
+  --tw-prose-quote-borders: var(--line);
+  --tw-prose-captions: var(--muted);
+  --tw-prose-code: var(--fg);
+  --tw-prose-pre-code: var(--fg);
+  --tw-prose-pre-bg: var(--soft);
+  --tw-prose-th-borders: var(--line);
+  --tw-prose-td-borders: var(--line);
+  max-width: none;
+  line-height: 1.85;
+}
+.prose a {
+  text-decoration-color: color-mix(in oklch, var(--accent) 60%, transparent);
+  text-decoration-thickness: 1px;
+}
+.prose a:hover {
+  color: var(--accent);
+}
+.prose :where(h2, h3, h4) {
+  scroll-margin-top: 1.5rem;
+  font-weight: 650;
+}
+.prose :where(h2) {
+  font-size: 1.35em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--line);
+}
+.prose :where(h2, h3, h4) > a.heading-anchor {
+  margin-left: 0.4em;
+  color: var(--muted);
+  text-decoration: none;
+  opacity: 0;
+  font-family: var(--font-mono);
+}
+.prose :where(h2, h3, h4):hover > a.heading-anchor {
+  opacity: 1;
+}
+.prose :where(code):not(:where(pre code)) {
+  font-weight: 500;
+  padding: 0.15em 0.35em;
+  border-radius: 4px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  font-size: 0.85em;
+}
+.prose :where(code):not(:where(pre code))::before,
+.prose :where(code):not(:where(pre code))::after {
+  content: none;
+}
+.prose :where(pre) {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 0.85em;
+  line-height: 1.65;
+}
+.prose :where(img) {
+  border-radius: 6px;
+  margin-inline: auto;
+}
+.prose :where(table) {
+  display: block;
+  overflow-x: auto;
+  font-size: 0.9em;
+}
+.prose :where(blockquote) {
+  font-style: normal;
+  color: var(--muted);
+  border-left-width: 3px;
+}
+.prose :where(blockquote p)::before,
+.prose :where(blockquote p)::after {
+  content: none;
+}
+
+/* Shiki 双主题：跟随 .dark 切换 */
+.astro-code,
+.astro-code span {
+  color: var(--shiki-light);
+  background-color: var(--shiki-light-bg);
+}
+.dark .astro-code,
+.dark .astro-code span {
+  color: var(--shiki-dark);
+  background-color: var(--shiki-dark-bg);
+}
+.astro-code {
+  background-color: var(--soft) !important;
+}
+.astro-code span {
+  background-color: transparent !important;
+}
+
+/* Mermaid：客户端渲染后的容器 */
+.mermaid-diagram {
+  display: flex;
+  justify-content: safe center;
+  overflow-x: auto;
+  margin: 1.75em 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.mermaid-diagram svg {
+  flex-shrink: 0;
+  height: auto;
+}
+
+/* Pagefind Component UI 配色 */
+:root {
+  --pf-font: var(--font-sans);
+  --pf-text: var(--fg);
+  --pf-text-secondary: var(--muted);
+  --pf-text-muted: var(--muted);
+  --pf-background: var(--bg);
+  --pf-border: var(--line);
+  --pf-hover: var(--soft);
+  --pf-mark: var(--accent);
+  --pf-outline-focus: var(--accent);
+}

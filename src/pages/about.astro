@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site';
+
+const projects = [
+  {
+    name: 'ArcReel',
+    href: 'https://github.com/ArcReel/ArcReel',
+    desc: 'AI Agent 驱动的开源可自部署视频工作台：把小说与剧本转为角色、场景、分镜、视频和剪映草稿。',
+  },
+  {
+    name: 'MoviePilot-MCP',
+    href: 'https://github.com/Pollo3470/MoviePilot-MCP',
+    desc: '基于 FastMCP 的 MCP 服务器，让 LLM 通过 MoviePilot 完成影视搜索、订阅与媒体库管理。',
+  },
+  {
+    name: '幻兽帕鲁配种查询器',
+    href: 'https://palworld-egg.pollochen.com',
+    desc: '查询配种结果、父母组合，并实时计算最短配种路线。',
+  },
+];
+---
+
+<Base title="关于" description="关于 Pollo 与他的项目">
+  <div class="flex items-center gap-4">
+    <img src={SITE.avatar} alt="" width="64" height="64" class="size-16 rounded-full border border-(--line)" />
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight">Pollo</h1>
+      <p class="font-mono text-sm text-(--muted)">AI Agent / 全栈开发</p>
+    </div>
+  </div>
+  <div class="prose prose-neutral dark:prose-invert mt-10 max-w-2xl">
+    <p>你好，我是 Pollo。这里记录我在 AI Agent、开源项目、NAS 与网络折腾中的实践和思考。</p>
+    <h2>项目</h2>
+  </div>
+  <ul class="mt-4 max-w-2xl space-y-3">
+    {
+      projects.map((p) => (
+        <li>
+          <a href={p.href} target="_blank" rel="noopener" class="group block rounded-lg border border-(--line) p-4 hover:border-(--accent)">
+            <span class="font-medium group-hover:text-(--accent)">{p.name} ↗</span>
+            <span class="mt-1 block text-sm text-(--muted)">{p.desc}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <div class="prose prose-neutral dark:prose-invert mt-10 max-w-2xl">
+    <h2>联系</h2>
+    <p>GitHub：<a href={SITE.github}>@Pollo3470</a>，也欢迎在文章下方留言。</p>
+    <h2>本站</h2>
+    <p>
+      基于 Astro 构建，部署在 Cloudflare，评论由 Giscus（GitHub Discussions）提供。所有文章都提供
+      Markdown 原文（在文章 URL 后加 <code>.md</code>），站点索引见 <a href="/llms.txt">/llms.txt</a>。
+    </p>
+  </div>
+</Base>

@@ -1,0 +1,52 @@
+---
+import type { MarkdownHeading } from 'astro';
+interface Props {
+  headings: MarkdownHeading[];
+}
+const headings = Astro.props.headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+---
+
+{
+  headings.length > 2 && (
+    <nav aria-label="目录" class="font-mono text-xs leading-relaxed">
+      <p class="mb-2 text-(--muted) uppercase tracking-wider">目录</p>
+      <ul class="space-y-1.5 border-l border-(--line)">
+        {headings.map((h) => (
+          <li>
+            <a
+              href={`#${h.slug}`}
+              data-toc={h.slug}
+              class:list={[
+                '-ml-px block border-l border-transparent text-(--muted) hover:text-(--fg)',
+                h.depth === 2 ? 'pl-3' : 'pl-6',
+              ]}
+            >
+              {h.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+<script>
+  const links = new Map<string, HTMLElement>();
+  document.querySelectorAll<HTMLElement>('[data-toc]').forEach((a) => links.set(a.dataset.toc!, a));
+  if (links.size) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          links.forEach((a) => a.classList.remove('text-(--fg)!', 'border-(--accent)!'));
+          links.get(e.target.id)?.classList.add('text-(--fg)!', 'border-(--accent)!');
+        }
+      },
+      { rootMargin: '0px 0px -70% 0px' },
+    );
+    links.forEach((_, id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+  }
+</script>

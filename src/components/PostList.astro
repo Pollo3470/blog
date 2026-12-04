@@ -1,0 +1,37 @@
+---
+import type { Post } from '../lib/posts';
+import { formatDate } from '../lib/posts';
+
+interface Props {
+  posts: Post[];
+  groupByYear?: boolean;
+}
+const { posts, groupByYear = true } = Astro.props;
+const groups = new Map<string, Post[]>();
+for (const p of posts) {
+  const key = groupByYear ? String(p.data.date.getFullYear()) : '';
+  groups.set(key, [...(groups.get(key) ?? []), p]);
+}
+---
+
+<div class="space-y-10">
+  {
+    [...groups].map(([year, items]) => (
+      <section>
+        {year && <h2 class="mb-3 font-mono text-sm text-(--muted)">{year}</h2>}
+        <ul class="divide-y divide-(--line) border-y border-(--line)">
+          {items.map((p) => (
+            <li>
+              <a href={`/posts/${p.id}`} class="group flex flex-col gap-1 py-3 sm:flex-row sm:items-baseline sm:gap-6">
+                <time datetime={p.data.date.toISOString()} class="shrink-0 font-mono text-xs text-(--muted) sm:w-24">
+                  {formatDate(p.data.date)}
+                </time>
+                <span class="group-hover:text-(--accent)">{p.data.title}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</div>
