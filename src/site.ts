@@ -23,11 +23,9 @@ export const SERIES: Record<string, { title: string; description: string }> = {
   },
 };
 
-/** Giscus 评论（GitHub Discussions）。repoId 为空时不渲染评论区。 */
 export const GISCUS = {
   repo: 'Pollo3470/blog',
   repoId: 'R_kgDOWG71QQ',
-  // Announcements 类别只有维护者与 giscus 能新建讨论，访客无法绕过页面直接开帖。
   category: 'Announcements',
   categoryId: 'DIC_kwDOWG71Qc4DMqUc',
 } as const;

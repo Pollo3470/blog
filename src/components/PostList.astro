@@ -6,7 +6,6 @@ import { SERIES } from '../site';
 interface Props {
   entries: ListEntry[];
   groupByYear?: boolean;
-  /** 显示摘要 */
   summaries?: boolean;
 }
 const { entries, groupByYear = true, summaries = true } = Astro.props;

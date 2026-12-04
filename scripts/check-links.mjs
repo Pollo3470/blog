@@ -1,4 +1,3 @@
-// 检查 dist 中所有站内链接与锚点是否可达。用法：node scripts/check-links.mjs [dist]
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
@@ -22,7 +21,6 @@ const idsOf = (file) => {
   return idsCache.get(file);
 };
 
-/** 把 URL 路径映射到 dist 中的文件（与 build.format: 'file' + trailingSlash: 'never' 对应）。 */
 const resolve = (pathname) => {
   const p = decodeURIComponent(pathname);
   const candidates = p === '/' ? ['index.html'] : [p.slice(1), `${p.slice(1)}.html`, join(p.slice(1), 'index.html')];
@@ -36,7 +34,7 @@ for (const file of htmlFiles) {
   for (const [, raw] of html.matchAll(/\s(?:href|src)="([^"]+)"/g)) {
     const href = raw.replaceAll('&amp;', '&');
     if (/^(https?:|mailto:|data:|javascript:|\/\/)/.test(href)) continue;
-    if (href.startsWith('/pagefind/')) continue; // 由 pagefind 在构建后生成
+    if (href.startsWith('/pagefind/')) continue;
     const url = new URL(href, `https://x${page}`);
     const target = url.pathname === page && href.startsWith('#') ? file : resolve(url.pathname);
     if (!target) {

@@ -1,4 +1,3 @@
-// 给正文代码块加语言标签与复制按钮。外层容器接管 pre 的外边距，所以不会产生布局位移。
 for (const pre of document.querySelectorAll<HTMLPreElement>('.prose pre.astro-code')) {
   const wrap = document.createElement('div');
   wrap.className = 'code-block';

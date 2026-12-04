@@ -10,7 +10,6 @@ import { getPosts, getSeriesPosts, timeline } from '../lib/posts';
 import { SITE } from '../site';
 
 const posts = await getPosts();
-// 置顶：单篇文章直接展示；属于系列的置顶文章以整个系列的卡片展示，避免同一内容重复出现。
 const pinned = posts.filter((p) => p.data.pinned);
 const featuredPosts = pinned.filter((p) => !p.data.series);
 const featuredSeries = [...new Set(pinned.flatMap((p) => (p.data.series ? [p.data.series] : [])))];

@@ -1,7 +1,3 @@
-/**
- * 构建期读取 GitHub 仓库数据。网络失败、限流或超时一律返回 undefined，
- * 页面就不显示对应数字，构建不会因此失败。设置 GITHUB_TOKEN 可提高限额。
- */
 export interface RepoInfo {
   stars: number;
   forks: number;

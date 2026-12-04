@@ -6,14 +6,12 @@
 @theme {
   --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
     'Noto Sans SC', 'Microsoft YaHei', sans-serif;
-  /* 回退链在 astro.config.mjs 的 fonts 配置里（中文字体排在 monospace 之前） */
   --font-mono: var(--font-jetbrains);
   --color-accent: oklch(0.55 0.14 162);
   --color-accent-dark: oklch(0.8 0.14 162);
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* ---------- 色板：所有组件只用这些变量 ---------- */
 :root {
   color-scheme: light;
   --bg: #fbfbfa;
@@ -48,11 +46,9 @@ html {
   color: var(--fg);
   -webkit-text-size-adjust: 100%;
   scrollbar-gutter: stable;
-  /* 中英文之间自动留出间距（Chrome 140+ / Safari 18.4+，旧浏览器忽略）。 */
   text-autospace: normal;
   scroll-padding-top: 5rem;
 }
-/* 代码保持逐字符原样，不插入中英文间距 */
 :where(pre, code, kbd, samp) {
   text-autospace: no-autospace;
 }
@@ -82,21 +78,18 @@ a {
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- 背景点阵：页面顶部的“工程纸”纹理，向下淡出 ---------- */
 .backdrop-grid {
   background-image: radial-gradient(var(--dot) 1px, transparent 1px);
   background-size: 22px 22px;
   mask-image: radial-gradient(ellipse 80% 100% at 50% 0%, #000 20%, transparent 70%);
 }
 
-/* ---------- 顶栏：滚动后浮起（滚动驱动动画，无 JS） ---------- */
 .site-header {
   view-transition-name: site-header;
   background: color-mix(in oklch, var(--bg) 0%, transparent);
   border-bottom: 1px solid transparent;
 }
 @supports (animation-timeline: scroll()) {
-  /* 用 longhand 且 timeline 单独成行：避免压缩器合并成浏览器不认的 animation 简写 */
   .site-header {
     animation-name: header-lift;
     animation-timing-function: linear;
@@ -120,7 +113,6 @@ a {
   }
 }
 
-/* 阅读进度条：贴在顶栏底边 */
 .read-progress {
   display: none;
 }
@@ -145,7 +137,6 @@ a {
   }
 }
 
-/* 顶栏光标：悬停时闪烁 */
 a:hover > .caret {
   animation: caret-blink 1s steps(1) infinite;
 }
@@ -155,7 +146,6 @@ a:hover > .caret {
   }
 }
 
-/* ---------- 动效：跨页面视图过渡 + 首屏渐入 ---------- */
 @view-transition {
   navigation: auto;
 }
@@ -201,8 +191,6 @@ a:hover > .caret {
   }
 }
 
-/* ---------- 通用部件 ---------- */
-/* 卡片：发丝边框 + 悬停浮起 */
 .card {
   position: relative;
   border: 1px solid var(--line);
@@ -219,7 +207,6 @@ a.card:hover,
   box-shadow: var(--shadow);
   transform: translateY(-2px);
 }
-/* 整卡可点：标题链接的伪元素铺满卡片 */
 .card-link::after {
   content: '';
   position: absolute;
@@ -227,7 +214,6 @@ a.card:hover,
   border-radius: inherit;
 }
 
-/* 行内箭头：悬停时向右滑出 */
 .arrow {
   display: inline-block;
   transition:
@@ -247,7 +233,6 @@ a.card:hover,
   transform: translateX(0);
 }
 
-/* 流程连线：一个光点沿线条流过 */
 .flow-line {
   position: relative;
   overflow: hidden;
@@ -288,7 +273,6 @@ a.card:hover,
   }
 }
 
-/* 下划线：从左向右画出 */
 .link-draw {
   background-image: linear-gradient(currentColor, currentColor);
   background-size: 0% 1px;
@@ -301,7 +285,6 @@ a.card:hover,
   background-size: 100% 1px;
 }
 
-/* ---------- 正文排版 ---------- */
 .prose {
   --tw-prose-body: var(--fg);
   --tw-prose-headings: var(--fg);
@@ -353,7 +336,6 @@ a.card:hover,
   margin-bottom: 0.9em;
   line-height: 1.4;
 }
-/* h2 前的短横：替代整行分割线，更轻 */
 .prose :where(h2)::before {
   content: '';
   display: block;
@@ -449,7 +431,6 @@ a.card:hover,
   font-size: 0.85em;
 }
 
-/* 代码块：外层容器承载语言标签与复制按钮（src/scripts/code.ts 包裹） */
 .code-block {
   position: relative;
   margin-block: 1.6em;
@@ -509,7 +490,6 @@ a.card:hover,
   }
 }
 
-/* Shiki 双主题：跟随 .dark 切换 */
 .astro-code,
 .astro-code span {
   color: var(--shiki-light);
@@ -527,7 +507,6 @@ a.card:hover,
   background-color: transparent !important;
 }
 
-/* Mermaid：客户端渲染后的容器 */
 .mermaid-diagram {
   display: flex;
   justify-content: safe center;
@@ -544,7 +523,6 @@ a.card:hover,
   height: auto;
 }
 
-/* Pagefind Component UI 配色 */
 :root {
   --pf-font: var(--font-sans);
   --pf-text: var(--fg);

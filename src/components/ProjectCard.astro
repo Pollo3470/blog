@@ -4,7 +4,6 @@ import { repoStars, formatCount } from '../lib/github';
 
 interface Props {
   project: CollectionEntry<'projects'>;
-  /** compact：首页用，只显示名称与 summary */
   compact?: boolean;
 }
 const { project, compact = false } = Astro.props;

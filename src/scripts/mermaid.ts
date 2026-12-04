@@ -1,4 +1,3 @@
-// 只在页面存在 mermaid 代码块时才加载 mermaid，并随深浅色主题重新渲染。
 const blocks = [...document.querySelectorAll<HTMLElement>('pre > code.language-mermaid')];
 
 if (blocks.length) {
@@ -17,7 +16,6 @@ if (blocks.length) {
     mermaid.initialize({
       startOnLoad: false,
       securityLevel: 'strict',
-      // 时序图消息文字长，按原始尺寸渲染并允许横向滚动，避免被缩到看不清。
       sequence: { useMaxWidth: false, actorMargin: 30, messageFontSize: 13, actorFontSize: 13, noteFontSize: 13 },
       theme: 'base',
       themeVariables: dark

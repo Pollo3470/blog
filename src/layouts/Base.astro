@@ -8,7 +8,6 @@ interface Props {
   description?: string;
   type?: 'website' | 'article';
   noindex?: boolean;
-  /** 文章页在顶栏底边显示阅读进度 */
   progress?: boolean;
 }
 const { title, description = SITE.description, type = 'website', noindex = false, progress = false } = Astro.props;
@@ -142,7 +141,6 @@ const isActive = (href: string) =>
           localStorage.setItem('theme', dark ? 'dark' : 'light');
           window.dispatchEvent(new CustomEvent('themechange', { detail: { dark } }));
         };
-        // 支持时用视图过渡做柔和的明暗交叉淡化
         const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (document.startViewTransition && !reduce) document.startViewTransition(apply);
         else apply();

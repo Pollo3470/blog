@@ -5,7 +5,6 @@ import { getProjects } from '../lib/projects';
 
 const arcreel = (await getProjects()).find((p) => p.id === 'arcreel')!;
 
-// 自我介绍只用作者本人提供的文字；为空时整块不渲染，不放占位文本。
 const intro: string[] = [];
 
 const contact = [
