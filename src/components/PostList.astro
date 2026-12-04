@@ -1,35 +1,80 @@
 ---
-import type { Post } from '../lib/posts';
+import type { ListEntry } from '../lib/posts';
 import { formatDate } from '../lib/posts';
+import { SERIES } from '../site';
 
 interface Props {
-  posts: Post[];
+  entries: ListEntry[];
   groupByYear?: boolean;
+  /** 显示摘要 */
+  summaries?: boolean;
 }
-const { posts, groupByYear = true } = Astro.props;
-const groups = new Map<string, Post[]>();
-for (const p of posts) {
-  const key = groupByYear ? String(p.data.date.getFullYear()) : '';
-  groups.set(key, [...(groups.get(key) ?? []), p]);
+const { entries, groupByYear = true, summaries = true } = Astro.props;
+const groups = new Map<string, ListEntry[]>();
+for (const e of entries) {
+  const key = groupByYear ? String(e.date.getFullYear()) : '';
+  groups.set(key, [...(groups.get(key) ?? []), e]);
 }
 ---
 
-<div class="space-y-10">
+<div class="space-y-8">
   {
     [...groups].map(([year, items]) => (
-      <section>
-        {year && <h2 class="mb-3 font-mono text-sm text-(--muted)">{year}</h2>}
-        <ul class="divide-y divide-(--line) border-y border-(--line)">
-          {items.map((p) => (
-            <li>
-              <a href={`/posts/${p.id}`} class="group flex flex-col gap-1 py-3 sm:flex-row sm:items-baseline sm:gap-6">
-                <time datetime={p.data.date.toISOString()} class="shrink-0 font-mono text-xs text-(--muted) sm:w-24">
-                  {formatDate(p.data.date)}
-                </time>
-                <span class="group-hover:text-(--accent)">{p.data.title}</span>
-              </a>
-            </li>
-          ))}
+      <section class="grid gap-x-8 md:grid-cols-[5.5rem_minmax(0,1fr)]">
+        {year ? (
+          <h3 class="mb-2 font-mono text-sm text-(--faint) tabular md:sticky md:top-24 md:self-start md:pt-4">{year}</h3>
+        ) : (
+          <span class="hidden md:block" />
+        )}
+        <ul class="-mx-3">
+          {items.map((e) =>
+            e.kind === 'post' ? (
+              <li>
+                <a
+                  href={`/posts/${e.post.id}`}
+                  class="group block rounded-xl px-3 py-4 transition-colors hover:bg-(--soft)"
+                >
+                  <span class="flex items-baseline justify-between gap-4">
+                    <span
+                      class="font-medium leading-snug transition-colors group-hover:text-(--accent)"
+                      style={`view-transition-name: post-${e.post.id}; view-transition-class: post-title`}
+                    >
+                      {e.post.data.title}
+                    </span>
+                    <time datetime={e.date.toISOString()} class="shrink-0 font-mono text-xs text-(--faint) tabular">
+                      {formatDate(e.date).slice(5)}
+                    </time>
+                  </span>
+                  {summaries && (
+                    <span class="mt-1.5 line-clamp-2 block text-sm leading-relaxed text-(--muted)">{e.post.data.summary}</span>
+                  )}
+                </a>
+              </li>
+            ) : (
+              <li>
+                <a href={`/series/${e.id}`} class="group block rounded-xl px-3 py-4 transition-colors hover:bg-(--soft)">
+                  <span class="flex items-baseline justify-between gap-4">
+                    <span class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+                      <span class="shrink-0 rounded border border-(--line) px-1.5 text-[11px] leading-5 whitespace-nowrap text-(--accent)">
+                        系列 · {e.posts.length} 篇
+                      </span>
+                      <span class="font-medium leading-snug transition-colors group-hover:text-(--accent)">
+                        {SERIES[e.id]?.title}
+                      </span>
+                    </span>
+                    <time datetime={e.date.toISOString()} class="shrink-0 font-mono text-xs text-(--faint) tabular">
+                      {formatDate(e.date).slice(5)}
+                    </time>
+                  </span>
+                  {summaries && (
+                    <span class="mt-1.5 line-clamp-2 block text-sm leading-relaxed text-(--muted)">
+                      {SERIES[e.id]?.description}
+                    </span>
+                  )}
+                </a>
+              </li>
+            ),
+          )}
         </ul>
       </section>
     ))

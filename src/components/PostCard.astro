@@ -1,0 +1,23 @@
+---
+import type { Post } from '../lib/posts';
+import { formatDate } from '../lib/posts';
+
+interface Props {
+  post: Post;
+  kicker?: string;
+}
+const { post, kicker = '置顶' } = Astro.props;
+---
+
+<article class="card flex h-full flex-col p-5 sm:p-6">
+  <p class="text-xs text-(--accent)">
+    {kicker} <span class="font-mono text-[11px] text-(--faint) tabular">· {formatDate(post.data.date)}</span>
+  </p>
+  <h3 class="mt-2 text-lg leading-snug font-semibold">
+    <a href={`/posts/${post.id}`} class="card-link">{post.data.title}</a>
+  </h3>
+  <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-(--muted)">{post.data.summary}</p>
+  <p class="mt-auto flex flex-wrap gap-x-3 pt-5 font-mono text-[11px] text-(--faint)">
+    {post.data.tags.slice(0, 4).map((t) => <span>#{t}</span>)}
+  </p>
+</article>

@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { Font } from 'astro:assets';
 import { SITE, NAV } from '../site';
 
 interface Props {
@@ -7,13 +8,17 @@ interface Props {
   description?: string;
   type?: 'website' | 'article';
   noindex?: boolean;
+  /** 文章页在顶栏底边显示阅读进度 */
+  progress?: boolean;
 }
-const { title, description = SITE.description, type = 'website', noindex = false } = Astro.props;
+const { title, description = SITE.description, type = 'website', noindex = false, progress = false } = Astro.props;
 const fullTitle = title ? `${title} · ${SITE.title}` : `${SITE.title} · 技术博客`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const path = Astro.url.pathname;
 const isActive = (href: string) =>
-  href === '/' ? path === '/' || path.startsWith('/posts') || path.startsWith('/series') : path.startsWith(href);
+  href === '/'
+    ? path === '/' || path.startsWith('/posts') || path.startsWith('/series') || path.startsWith('/tags')
+    : path.startsWith(href);
 ---
 
 <!doctype html>
@@ -44,62 +49,115 @@ const isActive = (href: string) =>
         document.documentElement.classList.toggle('dark', dark);
       })();
     </script>
+    <Font cssVariable="--font-jetbrains" preload />
     <link href="/pagefind/pagefind-component-ui.css" rel="stylesheet" />
     <script is:inline type="module" src="/pagefind/pagefind-component-ui.js"></script>
     <slot name="head" />
   </head>
-  <body class="min-h-dvh antialiased">
-    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-(--soft) focus:px-3 focus:py-1">跳到正文</a>
-    <div class="mx-auto flex min-h-dvh max-w-5xl flex-col px-5 sm:px-8">
-      <header class="flex items-center justify-between gap-4 py-6 font-mono text-sm">
-        <a href="/" class="group flex items-center gap-2 font-semibold tracking-tight">
-          <span class="text-(--accent)">~/</span><span class="group-hover:text-(--accent)">pollo</span>
+  <body class="relative min-h-dvh antialiased">
+    <div aria-hidden="true" class="backdrop-grid pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px]"></div>
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-(--soft) focus:px-3 focus:py-1"
+      >跳到正文</a
+    >
+    <header class="site-header sticky top-0 z-40 backdrop-blur-md">
+      <div class="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-5 font-mono text-[13px] sm:h-16 sm:px-8">
+        <a href="/" class="group flex shrink-0 items-center gap-1.5 font-semibold tracking-tight" aria-label="首页">
+          <span class="text-(--accent) transition-transform duration-300 group-hover:-translate-x-0.5">~/</span><span
+            >pollo</span
+          ><span class="caret ml-0.5 inline-block h-[1.05em] w-[0.5em] translate-y-[0.1em] bg-(--accent) opacity-70"></span>
         </a>
-        <nav class="flex items-center gap-1 sm:gap-2" aria-label="主导航">
+        <nav class="flex items-center gap-0.5 sm:gap-1" aria-label="主导航">
           {
             NAV.map((n) => (
               <a
                 href={n.href}
                 class:list={[
-                  'rounded px-2 py-1 hover:bg-(--soft)',
+                  'relative rounded-md px-2 py-1.5 whitespace-nowrap transition-colors sm:px-2.5',
                   isActive(n.href) ? 'text-(--fg)' : 'text-(--muted) hover:text-(--fg)',
                 ]}
                 aria-current={isActive(n.href) ? 'page' : undefined}
               >
                 {n.label}
+                {isActive(n.href) && (
+                  <span class="absolute inset-x-2 -bottom-px h-px bg-(--accent) sm:inset-x-2.5" aria-hidden="true" />
+                )}
               </a>
             ))
           }
-          <pagefind-modal-trigger class="ml-1"></pagefind-modal-trigger>
+          <span class="mx-1 h-4 w-px bg-(--line) sm:mx-1.5" aria-hidden="true"></span>
+          <button
+            id="search-open"
+            type="button"
+            class="flex items-center gap-2 rounded-md p-1.5 text-(--muted) transition-colors hover:bg-(--soft) hover:text-(--fg) sm:border sm:border-(--line) sm:py-1 sm:pr-1.5 sm:pl-2.5"
+            aria-label="搜索（⌘K）"
+          >
+            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"
+              ><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg
+            >
+            <span class="hidden sm:inline">搜索</span>
+            <kbd class="hidden rounded border border-(--line) bg-(--soft) px-1.5 text-[11px] leading-5 sm:inline">⌘K</kbd>
+          </button>
           <button
             id="theme-toggle"
             type="button"
-            class="rounded p-1.5 text-(--muted) hover:bg-(--soft) hover:text-(--fg)"
+            class="rounded-md p-1.5 text-(--muted) transition-colors hover:bg-(--soft) hover:text-(--fg)"
             aria-label="切换深色模式"
           >
             <svg class="size-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>
             <svg class="hidden size-4 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
           </button>
         </nav>
-      </header>
-      <pagefind-modal></pagefind-modal>
-      <main id="main" class="flex-1 pt-6 pb-16">
+      </div>
+      {progress && <div class="read-progress absolute inset-x-0 -bottom-px h-[2px] bg-(--accent)" aria-hidden="true"></div>}
+    </header>
+    <pagefind-modal></pagefind-modal>
+    <div class="mx-auto flex min-h-[calc(100dvh-4rem)] max-w-5xl flex-col px-5 sm:px-8">
+      <main id="main" class="flex-1 pt-10 pb-24 sm:pt-14">
         <slot />
       </main>
-      <footer class="flex flex-wrap items-center justify-between gap-2 border-t border-(--line) py-6 font-mono text-xs text-(--muted)">
-        <span>© {new Date().getFullYear()} {SITE.author}</span>
-        <span class="flex gap-4">
-          <a class="hover:text-(--fg)" href="/rss.xml">rss</a>
-          <a class="hover:text-(--fg)" href="/llms.txt">llms.txt</a>
-          <a class="hover:text-(--fg)" href={SITE.github} rel="me noopener" target="_blank">github</a>
-        </span>
+      <footer class="border-t border-(--line) py-10 text-sm">
+        <div class="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+          <p class="font-mono text-[13px] font-semibold"><span class="text-(--accent)">~/</span>pollo</p>
+          <nav class="flex flex-wrap gap-x-5 gap-y-2 font-mono text-xs text-(--muted)" aria-label="页脚">
+            <a class="transition-colors hover:text-(--fg)" href="/tags">tags</a>
+            <a class="transition-colors hover:text-(--fg)" href="/rss.xml">rss</a>
+            <a class="transition-colors hover:text-(--fg)" href="/llms.txt">llms.txt</a>
+            <a class="transition-colors hover:text-(--fg)" href={SITE.github} rel="me noopener" target="_blank">github ↗</a>
+            <a class="transition-colors hover:text-(--fg)" href={SITE.x} rel="me noopener" target="_blank">x ↗</a>
+          </nav>
+        </div>
+        <p class="mt-8 font-mono text-[11px] text-(--faint)">
+          © {new Date().getFullYear()} {SITE.author} · Astro · Cloudflare ·
+          <a class="transition-colors hover:text-(--muted)" href="https://github.com/Pollo3470/blog" rel="noopener" target="_blank">源码</a>
+        </p>
       </footer>
     </div>
     <script>
       document.getElementById('theme-toggle')?.addEventListener('click', () => {
-        const dark = document.documentElement.classList.toggle('dark');
-        localStorage.setItem('theme', dark ? 'dark' : 'light');
-        window.dispatchEvent(new CustomEvent('themechange', { detail: { dark } }));
+        const root = document.documentElement;
+        const apply = () => {
+          const dark = root.classList.toggle('dark');
+          localStorage.setItem('theme', dark ? 'dark' : 'light');
+          window.dispatchEvent(new CustomEvent('themechange', { detail: { dark } }));
+        };
+        // 支持时用视图过渡做柔和的明暗交叉淡化
+        const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (document.startViewTransition && !reduce) document.startViewTransition(apply);
+        else apply();
+      });
+
+      const openSearch = () => document.querySelector<HTMLElement & { open(): void }>('pagefind-modal')?.open();
+      document.getElementById('search-open')?.addEventListener('click', openSearch);
+      document.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          openSearch();
+        } else if (e.key === '/' && !(e.target instanceof HTMLElement && e.target.closest('input, textarea, [contenteditable]'))) {
+          e.preventDefault();
+          openSearch();
+        }
       });
     </script>
   </body>

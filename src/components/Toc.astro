@@ -8,17 +8,17 @@ const headings = Astro.props.headings.filter((h) => h.depth >= 2 && h.depth <= 3
 
 {
   headings.length > 2 && (
-    <nav aria-label="目录" class="font-mono text-xs leading-relaxed">
-      <p class="mb-2 text-(--muted) uppercase tracking-wider">目录</p>
-      <ul class="space-y-1.5 border-l border-(--line)">
+    <nav aria-label="目录" class="text-[13px] leading-snug">
+      <p class="mb-3 text-xs text-(--faint)">目录</p>
+      <ul class="space-y-0.5 border-l border-(--line)">
         {headings.map((h) => (
           <li>
             <a
               href={`#${h.slug}`}
               data-toc={h.slug}
               class:list={[
-                '-ml-px block border-l border-transparent text-(--muted) hover:text-(--fg)',
-                h.depth === 2 ? 'pl-3' : 'pl-6',
+                '-ml-px block border-l-2 border-transparent py-1 text-(--muted) transition-colors duration-200 hover:text-(--fg)',
+                h.depth === 2 ? 'pl-3' : 'pl-6 text-[12.5px]',
               ]}
             >
               {h.text}
@@ -26,6 +26,9 @@ const headings = Astro.props.headings.filter((h) => h.depth >= 2 && h.depth <= 3
           </li>
         ))}
       </ul>
+      <a href="#main" class="group mt-5 inline-flex items-center gap-1.5 font-mono text-[11px] text-(--faint) transition-colors hover:text-(--fg)">
+        <span class="arrow group-hover:-translate-y-0.5">↑</span> 回到顶部
+      </a>
     </nav>
   )
 }
@@ -34,15 +37,18 @@ const headings = Astro.props.headings.filter((h) => h.depth >= 2 && h.depth <= 3
   const links = new Map<string, HTMLElement>();
   document.querySelectorAll<HTMLElement>('[data-toc]').forEach((a) => links.set(a.dataset.toc!, a));
   if (links.size) {
+    const active = ['text-(--fg)!', 'border-(--accent)!'];
     const observer = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
           if (!e.isIntersecting) continue;
-          links.forEach((a) => a.classList.remove('text-(--fg)!', 'border-(--accent)!'));
-          links.get(e.target.id)?.classList.add('text-(--fg)!', 'border-(--accent)!');
+          links.forEach((a) => a.classList.remove(...active));
+          const link = links.get(e.target.id);
+          link?.classList.add(...active);
+          link?.scrollIntoView({ block: 'nearest' });
         }
       },
-      { rootMargin: '0px 0px -70% 0px' },
+      { rootMargin: '-80px 0px -70% 0px' },
     );
     links.forEach((_, id) => {
       const el = document.getElementById(id);

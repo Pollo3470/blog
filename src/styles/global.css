@@ -6,28 +6,41 @@
 @theme {
   --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
     'Noto Sans SC', 'Microsoft YaHei', sans-serif;
-  --font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, 'Noto Sans Mono CJK SC', monospace;
-  --color-accent: oklch(0.55 0.15 160);
-  --color-accent-dark: oklch(0.78 0.14 160);
+  /* 回退链在 astro.config.mjs 的 fonts 配置里（中文字体排在 monospace 之前） */
+  --font-mono: var(--font-jetbrains);
+  --color-accent: oklch(0.55 0.14 162);
+  --color-accent-dark: oklch(0.8 0.14 162);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* ---------- 色板：所有组件只用这些变量 ---------- */
 :root {
   color-scheme: light;
   --bg: #fbfbfa;
   --fg: #1c1c1e;
   --muted: #6b6b70;
+  --faint: #a1a1a6;
   --line: #e6e6e3;
   --soft: #f2f2ef;
+  --surface: #ffffff;
   --accent: var(--color-accent);
+  --accent-soft: color-mix(in oklch, var(--accent) 10%, transparent);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.12);
+  --dot: color-mix(in oklch, var(--fg) 13%, transparent);
 }
 .dark {
   color-scheme: dark;
   --bg: #111113;
   --fg: #e8e8ea;
   --muted: #9a9aa2;
+  --faint: #5f5f67;
   --line: #2a2a2e;
   --soft: #1a1a1d;
+  --surface: #161618;
   --accent: var(--color-accent-dark);
+  --accent-soft: color-mix(in oklch, var(--accent) 12%, transparent);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -16px rgb(0 0 0 / 0.6);
+  --dot: color-mix(in oklch, var(--fg) 11%, transparent);
 }
 
 html {
@@ -35,13 +48,27 @@ html {
   color: var(--fg);
   -webkit-text-size-adjust: 100%;
   scrollbar-gutter: stable;
+  /* 中英文之间自动留出间距（Chrome 140+ / Safari 18.4+，旧浏览器忽略）。 */
+  text-autospace: normal;
+  scroll-padding-top: 5rem;
+}
+/* 代码保持逐字符原样，不插入中英文间距 */
+:where(pre, code, kbd, samp) {
+  text-autospace: no-autospace;
 }
 body {
   font-family: var(--font-sans);
   line-height: 1.75;
+  font-feature-settings: 'kern';
+}
+:where(h1, h2, h3) {
+  text-wrap: balance;
+}
+:where(p, li) {
+  text-wrap: pretty;
 }
 ::selection {
-  background: color-mix(in oklch, var(--accent) 25%, transparent);
+  background: color-mix(in oklch, var(--accent) 28%, transparent);
 }
 a {
   text-underline-offset: 3px;
@@ -49,9 +76,232 @@ a {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+  border-radius: 4px;
+}
+.tabular {
+  font-variant-numeric: tabular-nums;
 }
 
-/* 正文排版：在 typography 基础上统一到站点配色 */
+/* ---------- 背景点阵：页面顶部的“工程纸”纹理，向下淡出 ---------- */
+.backdrop-grid {
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 80% 100% at 50% 0%, #000 20%, transparent 70%);
+}
+
+/* ---------- 顶栏：滚动后浮起（滚动驱动动画，无 JS） ---------- */
+.site-header {
+  view-transition-name: site-header;
+  background: color-mix(in oklch, var(--bg) 0%, transparent);
+  border-bottom: 1px solid transparent;
+}
+@supports (animation-timeline: scroll()) {
+  /* 用 longhand 且 timeline 单独成行：避免压缩器合并成浏览器不认的 animation 简写 */
+  .site-header {
+    animation-name: header-lift;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+  }
+  html .site-header {
+    animation-timeline: scroll(root);
+    animation-range: 0 80px;
+  }
+}
+@supports not (animation-timeline: scroll()) {
+  .site-header {
+    background: color-mix(in oklch, var(--bg) 85%, transparent);
+    border-bottom-color: var(--line);
+  }
+}
+@keyframes header-lift {
+  to {
+    background: color-mix(in oklch, var(--bg) 82%, transparent);
+    border-bottom-color: var(--line);
+  }
+}
+
+/* 阅读进度条：贴在顶栏底边 */
+.read-progress {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  .read-progress {
+    display: block;
+    transform-origin: 0 50%;
+    animation-name: read-progress;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+  }
+  html .read-progress {
+    animation-timeline: scroll(root);
+  }
+}
+@keyframes read-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* 顶栏光标：悬停时闪烁 */
+a:hover > .caret {
+  animation: caret-blink 1s steps(1) infinite;
+}
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ---------- 动效：跨页面视图过渡 + 首屏渐入 ---------- */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 260ms;
+  animation-timing-function: var(--ease-out-soft);
+}
+::view-transition-group(.post-title) {
+  animation-duration: 380ms;
+  animation-timing-function: var(--ease-out-soft);
+}
+::view-transition-old(.post-title),
+::view-transition-new(.post-title) {
+  height: 100%;
+  object-fit: none;
+  object-position: left top;
+}
+
+.reveal {
+  animation: reveal 640ms var(--ease-out-soft) both;
+  animation-delay: calc(var(--i, 0) * 70ms + 40ms);
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+  .reveal {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- 通用部件 ---------- */
+/* 卡片：发丝边框 + 悬停浮起 */
+.card {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  transition:
+    border-color 200ms,
+    box-shadow 300ms var(--ease-out-soft),
+    transform 300ms var(--ease-out-soft);
+}
+a.card:hover,
+.card:has(a.card-link:hover) {
+  border-color: color-mix(in oklch, var(--accent) 45%, var(--line));
+  box-shadow: var(--shadow);
+  transform: translateY(-2px);
+}
+/* 整卡可点：标题链接的伪元素铺满卡片 */
+.card-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+/* 行内箭头：悬停时向右滑出 */
+.arrow {
+  display: inline-block;
+  transition:
+    transform 250ms var(--ease-out-soft),
+    opacity 250ms;
+}
+.group:hover .arrow {
+  transform: translateX(3px);
+}
+.arrow-reveal {
+  opacity: 0;
+  transform: translateX(-4px);
+}
+.group:hover .arrow-reveal,
+.group:focus-visible .arrow-reveal {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* 流程连线：一个光点沿线条流过 */
+.flow-line {
+  position: relative;
+  overflow: hidden;
+  background: var(--line);
+}
+.flow-line::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  transform: translateX(-100%);
+  animation: flow 2.4s var(--ease-out-soft) infinite;
+  animation-delay: var(--d, 0s);
+}
+@media (max-width: 767px) {
+  .flow-line::after {
+    background: linear-gradient(180deg, transparent, var(--accent), transparent);
+    animation-name: flow-down;
+  }
+}
+@keyframes flow {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes flow-down {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow-line::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* 下划线：从左向右画出 */
+.link-draw {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 300ms var(--ease-out-soft);
+}
+.link-draw:hover,
+.group:hover .link-draw {
+  background-size: 100% 1px;
+}
+
+/* ---------- 正文排版 ---------- */
 .prose {
   --tw-prose-body: var(--fg);
   --tw-prose-headings: var(--fg);
@@ -59,10 +309,10 @@ a {
   --tw-prose-links: var(--fg);
   --tw-prose-bold: var(--fg);
   --tw-prose-counters: var(--muted);
-  --tw-prose-bullets: var(--muted);
+  --tw-prose-bullets: var(--faint);
   --tw-prose-hr: var(--line);
   --tw-prose-quotes: var(--fg);
-  --tw-prose-quote-borders: var(--line);
+  --tw-prose-quote-borders: var(--accent);
   --tw-prose-captions: var(--muted);
   --tw-prose-code: var(--fg);
   --tw-prose-pre-code: var(--fg);
@@ -70,41 +320,85 @@ a {
   --tw-prose-th-borders: var(--line);
   --tw-prose-td-borders: var(--line);
   max-width: none;
-  line-height: 1.85;
+  font-size: 1rem;
+  line-height: 1.9;
+}
+@media (min-width: 640px) {
+  .prose {
+    font-size: 1.0625rem;
+  }
+}
+.prose :where(p) {
+  margin-block: 1.1em;
 }
 .prose a {
-  text-decoration-color: color-mix(in oklch, var(--accent) 60%, transparent);
+  text-decoration-color: color-mix(in oklch, var(--accent) 55%, transparent);
   text-decoration-thickness: 1px;
+  transition:
+    color 150ms,
+    text-decoration-color 150ms;
 }
 .prose a:hover {
   color: var(--accent);
+  text-decoration-color: var(--accent);
 }
 .prose :where(h2, h3, h4) {
-  scroll-margin-top: 1.5rem;
+  position: relative;
   font-weight: 650;
+  letter-spacing: -0.01em;
 }
 .prose :where(h2) {
-  font-size: 1.35em;
-  padding-bottom: 0.3em;
-  border-bottom: 1px solid var(--line);
+  font-size: 1.4em;
+  margin-top: 2.4em;
+  margin-bottom: 0.9em;
+  line-height: 1.4;
+}
+/* h2 前的短横：替代整行分割线，更轻 */
+.prose :where(h2)::before {
+  content: '';
+  display: block;
+  width: 1.5rem;
+  height: 2px;
+  margin-bottom: 0.9rem;
+  border-radius: 2px;
+  background: var(--accent);
+  opacity: 0.85;
+}
+.prose :where(h3) {
+  font-size: 1.15em;
+  margin-top: 2em;
 }
 .prose :where(h2, h3, h4) > a.heading-anchor {
-  margin-left: 0.4em;
-  color: var(--muted);
+  position: absolute;
+  left: -1.1em;
+  bottom: 0;
+  padding-right: 0.3em;
+  color: var(--faint);
   text-decoration: none;
-  opacity: 0;
   font-family: var(--font-mono);
+  font-weight: 400;
+  opacity: 0;
+  transition: opacity 150ms;
 }
 .prose :where(h2, h3, h4):hover > a.heading-anchor {
   opacity: 1;
 }
+.prose :where(h2, h3, h4) > a.heading-anchor:hover {
+  color: var(--accent);
+}
+@media (max-width: 767px) {
+  .prose :where(h2, h3, h4) > a.heading-anchor {
+    position: static;
+    margin-left: 0.4em;
+  }
+}
 .prose :where(code):not(:where(pre code)) {
   font-weight: 500;
-  padding: 0.15em 0.35em;
-  border-radius: 4px;
+  padding: 0.12em 0.38em;
+  border-radius: 5px;
   background: var(--soft);
   border: 1px solid var(--line);
-  font-size: 0.85em;
+  font-size: 0.84em;
 }
 .prose :where(code):not(:where(pre code))::before,
 .prose :where(code):not(:where(pre code))::after {
@@ -112,27 +406,107 @@ a {
 }
 .prose :where(pre) {
   border: 1px solid var(--line);
-  border-radius: 8px;
-  font-size: 0.85em;
-  line-height: 1.65;
+  border-radius: 12px;
+  font-size: 0.82em;
+  line-height: 1.7;
+  padding: 1.1em 1.25em;
 }
 .prose :where(img) {
-  border-radius: 6px;
+  border-radius: 10px;
   margin-inline: auto;
+  border: 1px solid var(--line);
 }
 .prose :where(table) {
   display: block;
   overflow-x: auto;
-  font-size: 0.9em;
+  font-size: 0.88em;
+}
+.prose :where(thead th) {
+  font-weight: 600;
+  white-space: nowrap;
 }
 .prose :where(blockquote) {
   font-style: normal;
+  font-weight: 400;
   color: var(--muted);
-  border-left-width: 3px;
+  border-left-width: 2px;
+  background: var(--accent-soft);
+  border-radius: 0 10px 10px 0;
+  padding: 0.2em 1.2em;
 }
 .prose :where(blockquote p)::before,
 .prose :where(blockquote p)::after {
   content: none;
+}
+.prose :where(hr) {
+  border: 0;
+  height: 1px;
+  background: var(--line);
+  margin-block: 3em;
+}
+.prose :where(li)::marker {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+}
+
+/* 代码块：外层容器承载语言标签与复制按钮（src/scripts/code.ts 包裹） */
+.code-block {
+  position: relative;
+  margin-block: 1.6em;
+}
+.code-block > pre {
+  margin: 0 !important;
+}
+.code-block .code-tools {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+}
+.code-block .code-lang {
+  padding: 0.35rem 0.4rem;
+  color: var(--faint);
+  text-transform: lowercase;
+  transition: opacity 150ms;
+}
+.code-block .code-copy {
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--muted);
+  opacity: 0;
+  cursor: pointer;
+  transition:
+    opacity 150ms,
+    color 150ms;
+}
+.code-block:hover .code-copy,
+.code-block .code-copy:focus-visible,
+.code-block .code-copy[data-copied] {
+  opacity: 1;
+}
+.code-block:hover .code-lang {
+  opacity: 0;
+}
+.code-block .code-copy:hover {
+  color: var(--fg);
+}
+.code-block .code-copy[data-copied] {
+  color: var(--accent);
+}
+@media (hover: none) {
+  .code-block .code-copy {
+    opacity: 1;
+  }
+  .code-block .code-lang {
+    display: none;
+  }
 }
 
 /* Shiki 双主题：跟随 .dark 切换 */
@@ -159,9 +533,11 @@ a {
   justify-content: safe center;
   overflow-x: auto;
   margin: 1.75em 0;
-  padding: 1rem;
+  padding: 1.25rem;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 12px;
+  background: var(--surface);
+  min-height: 6rem;
 }
 .mermaid-diagram svg {
   flex-shrink: 0;

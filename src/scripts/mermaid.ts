@@ -24,7 +24,7 @@ if (blocks.length) {
         ? {
             darkMode: true,
             fontFamily: font,
-            background: '#111113',
+            background: '#161618',
             primaryColor: '#1d1d21',
             primaryBorderColor: '#3a3a40',
             primaryTextColor: '#e8e8ea',
@@ -34,7 +34,7 @@ if (blocks.length) {
             textColor: '#e8e8ea',
             clusterBkg: '#151518',
             clusterBorder: '#2a2a2e',
-            edgeLabelBackground: '#111113',
+            edgeLabelBackground: '#161618',
             actorBkg: '#1d1d21',
             actorBorder: '#3a3a40',
             actorTextColor: '#e8e8ea',
@@ -46,7 +46,7 @@ if (blocks.length) {
           }
         : {
             fontFamily: font,
-            background: '#fbfbfa',
+            background: '#ffffff',
             primaryColor: '#f2f2ef',
             primaryBorderColor: '#c9c9c4',
             primaryTextColor: '#1c1c1e',
@@ -56,7 +56,7 @@ if (blocks.length) {
             textColor: '#1c1c1e',
             clusterBkg: '#fbfbfa',
             clusterBorder: '#e0e0dc',
-            edgeLabelBackground: '#fbfbfa',
+            edgeLabelBackground: '#ffffff',
             actorBkg: '#f2f2ef',
             actorBorder: '#c9c9c4',
             actorTextColor: '#1c1c1e',

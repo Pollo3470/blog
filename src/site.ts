@@ -1,10 +1,11 @@
 export const SITE = {
   url: 'https://blog.pollochen.com',
   title: 'Pollo',
-  description: 'Pollo 的技术博客：AI Agent、开源项目与折腾记录。',
+  description: 'Pollo 的个人技术博客，收录工程笔记与开源项目。',
   lang: 'zh-CN',
   author: 'Pollo',
   github: 'https://github.com/Pollo3470',
+  x: 'https://x.com/Pollo3470',
   avatar: 'https://pic.pollochen.com/picgo/2026/01/6e2212e169a2c43f51f04a1fa4937675.png',
 } as const;
 
@@ -17,7 +18,8 @@ export const NAV = [
 export const SERIES: Record<string, { title: string; description: string }> = {
   'vps-xray': {
     title: 'VPS 节点搭建系列教程',
-    description: '从 VPS 初始化到 Nginx Stream SNI 分流，一步步搭建 VLESS+Vision+Reality 节点。',
+    description:
+      '覆盖 VPS 初始化、Xray（VLESS+Vision+Reality）、SmartDNS、Cloudflare DNS、acme.sh 证书、Nginx 反向代理与 Stream SNI 分流。',
   },
 };
 

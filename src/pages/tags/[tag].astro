@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PostList from '../../components/PostList.astro';
-import { getPosts, collectTags, tagSlug } from '../../lib/posts';
+import { getPosts, collectTags, tagSlug, asEntries } from '../../lib/posts';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -14,7 +14,14 @@ const { tag, posts } = Astro.props;
 ---
 
 <Base title={`#${tag}`} description={`标签「${tag}」下的文章`}>
-  <p class="font-mono text-sm text-(--muted)"><a href="/tags" class="hover:text-(--fg)">标签</a> /</p>
-  <h1 class="mt-1 mb-10 text-2xl font-bold tracking-tight">#{tag} <span class="font-mono text-base font-normal text-(--muted)">{posts.length}</span></h1>
-  <PostList posts={posts} />
+  <header class="reveal mb-12">
+    <p class="font-mono text-xs"><a href="/tags" class="text-(--accent) hover:underline">~/pollo/tags</a></p>
+    <h1 class="mt-2 text-[1.75rem] leading-tight font-bold tracking-tight sm:text-[2rem]">
+      #{tag}
+      <span class="ml-1 font-mono text-base font-normal text-(--faint) tabular">{posts.length}</span>
+    </h1>
+  </header>
+  <div class="reveal" style="--i: 1">
+    <PostList entries={asEntries(posts)} />
+  </div>
 </Base>
