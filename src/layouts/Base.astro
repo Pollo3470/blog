@@ -11,7 +11,7 @@ interface Props {
   progress?: boolean;
 }
 const { title, description = SITE.description, type = 'website', noindex = false, progress = false } = Astro.props;
-const fullTitle = title ? `${title} · ${SITE.title}` : `${SITE.title} · 技术博客`;
+const fullTitle = title ? `${title} · ${SITE.title}` : SITE.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const path = Astro.url.pathname;
 const isActive = (href: string) =>
